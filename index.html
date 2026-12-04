@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#10142e">
+<meta name="description" content="Gradient Quest: videojuego educativo de derivadas direccionales. Seis mundos, seis desafíos matemáticos, controles táctiles y un héroe controlable.">
+<title>Gradient Quest · Los seis portales · Móvil corregido</title>
+<link rel="stylesheet" href="assets/css/estilos.css">
+</head>
+<body>
+<div id="shell">
+  <canvas id="gameCanvas" width="1280" height="720" aria-label="Escenario del videojuego de plataformas Gradient Quest"></canvas>
+  <div id="hud" class="hud" hidden>
+    <div class="hud-left"><div class="hud-pill" id="hudWorld">🌳 1/6 · Bosque Esmeralda</div><div class="hud-pill hearts" id="hudHearts">♥ ♥ ♥</div><div class="hud-pill" id="hudRunes">💎 0/3</div><div class="hud-pill" id="hudScore">✦ 0</div></div>
+    <div class="hud-right"><button class="hudbtn" id="hudJournal" title="Cuaderno matemático">📘</button><button class="hudbtn" id="hudSound" title="Activar o desactivar sonido">🔊</button><button class="hudbtn" id="hudPause" title="Pausar">Ⅱ</button></div>
+  </div>
+  <div id="gameTip" class="hud-bottom" hidden>← → / A D: moverse &nbsp; · &nbsp; Espacio / W: saltar &nbsp; · &nbsp; X / J: atacar &nbsp; · &nbsp; E: entrar al portal &nbsp; · &nbsp; Esc: pausa</div>
+  <div id="toast" hidden role="status" aria-live="polite"></div>
+  <div id="mobileControls" class="mobile-controls" hidden>
+    <div class="control-group"><button class="touchbtn" data-control="left" aria-label="Mover a la izquierda">◀</button><button class="touchbtn" data-control="right" aria-label="Mover a la derecha">▶</button></div>
+    <div class="control-group"><button class="touchbtn action" data-control="jump">Saltar</button><button class="touchbtn action" data-control="attack">Atacar</button><button class="touchbtn action interact" data-control="interact">Portal</button></div>
+  </div>
+
+  <section id="mainMenu" class="overlay">
+    <div class="menu-panel glass">
+      <div class="smallcaps">✦ Una aventura de cálculo multivariable</div>
+      <h1 class="brand">GRADIENT<br>QUEST</h1>
+      <div class="smallcaps" style="color:#ffdaad;letter-spacing:.22em">LOS SEIS PORTALES</div>
+      <p class="menu-desc">Corre, salta y combate para recuperar los cristales del reino. <strong>Seis mundos, seis retos reales de derivadas direccionales</strong> y un enfrentamiento contra el Rey del Caos.</p>
+      <div class="menu-badges"><span class="chip">🎮 Plataformas</span><span class="chip">🧮 6 ejercicios</span><span class="chip">🧠 Soluciones explicadas</span><span class="chip">📱 También en celular</span><span class="chip">📶 Sin internet</span></div>
+      <div class="btnrow"><button class="btn primary" id="startBtn">▶ Comenzar aventura</button><button class="btn ghost" id="mapBtn">🗺 Ver mundos</button><button class="btn ghost" id="helpBtn">? Cómo jugar</button></div>
+      <p class="tiny" style="margin:18px 0 0">Kai, el guardián de los vectores, y Pixel, su compañero, te necesitan. Progreso guardado en este navegador.</p>
+    </div>
+  </section>
+
+  <section id="mapScreen" class="overlay" hidden>
+    <div class="panel glass">
+      <div class="panel-header"><div><div class="smallcaps">Mapa de la aventura</div><h2>Los seis mundos</h2></div><button class="closeBtn" data-goto="mainMenu" aria-label="Cerrar">×</button></div>
+      <p class="sub">Recoge 3 cristales por mundo y alcanza el portal. Cada portal oculta <strong>un único ejercicio</strong>; resuélvelo para liberar el siguiente mundo.</p>
+      <div id="worldGrid" class="world-grid"></div>
+      <div class="btnrow"><button class="btn primary" id="playNextBtn">▶ Jugar nivel disponible</button><button class="btn ghost" id="mapJournalBtn">📘 Cuaderno de soluciones</button><button class="btn ghost" data-goto="mainMenu">← Inicio</button></div>
+    </div>
+  </section>
+
+  <section id="pauseScreen" class="overlay" hidden>
+    <div class="panel glass narrow"><div class="smallcaps">La aventura está en pausa</div><h2>⏸ Menú de pausa</h2><p class="sub">Toma decisiones con calma: no hay temporizador para resolver los ejercicios.</p><div class="btnrow"><button class="btn primary" id="resumeBtn">▶ Continuar</button><button class="btn ghost" id="restartBtn">↻ Reiniciar mundo</button><button class="btn ghost" id="pauseJournalBtn">📘 Cuaderno</button><button class="btn ghost" id="pauseMapBtn">🗺 Mapa</button></div></div>
+  </section>
+
+  <section id="quizScreen" class="overlay" hidden>
+    <div class="quiz-panel glass">
+      <div class="panel-header"><div class="quiz-eyebrow" id="quizStage">PORTAL 1 · DESAFÍO MATEMÁTICO</div><span class="chip" id="quizAttempt">Intentos: 0</span></div>
+      <h2 class="quiz-heading" id="quizTitle">El secreto del portal</h2>
+      <div class="question" id="quizQuestion"></div><div class="formula" id="quizFormula"></div>
+      <div class="smallcaps" style="color:#e2c0ff">Elige la respuesta correcta</div>
+      <div class="answers" id="answerGrid"></div><div class="feedback" id="quizFeedback">💡 Pista: normaliza el vector antes de calcular el producto punto.</div>
+      <div class="btnrow" style="margin-top:15px"><button class="btn ghost" id="quizHintBtn">✨ Pedir pista</button><button class="btn ghost" id="quizReturnBtn">← Volver al mundo</button></div>
+    </div>
+  </section>
+
+  <section id="solutionScreen" class="overlay" hidden>
+    <div class="panel glass narrow"><div class="panel-header"><div><div class="smallcaps" style="color:var(--green)">✓ Portal desbloqueado</div><h2 id="solutionTitle">¡Reto superado!</h2></div><span id="solutionStars" style="font-size:1.4rem;color:#ffe5a4">⭐⭐⭐</span></div>
+      <p class="sub" id="solutionSubtitle">Así se resuelve paso a paso.</p><ol class="solution-steps" id="solutionSteps"></ol><div class="sol-result" id="solutionResult"></div>
+      <div class="btnrow" style="margin-top:20px"><button class="btn primary" id="nextWorldBtn">Continuar aventura →</button><button class="btn ghost" id="solutionJournalBtn">📘 Ver cuaderno</button></div>
+    </div>
+  </section>
+
+  <section id="victoryScreen" class="overlay" hidden>
+    <div class="panel glass narrow" style="text-align:center"><div class="smallcaps">✦ El reino ha sido salvado ✦</div><div class="final-art">👑 ⚔️ 💎</div><h2 style="font-size:clamp(2rem,5vw,3.5rem)">¡VICTORIA, GUARDIÁN!</h2><p class="sub">Has vencido al Rey del Caos y dominado las seis pruebas de derivadas direccionales. Los portales están a salvo.</p>
+      <div class="endstats"><div class="endstat"><b>6/6</b><span>Retos matemáticos</span></div><div class="endstat"><b id="victoryScore">0</b><span>Puntos acumulados</span></div><div class="endstat"><b id="victoryStars">0/18</b><span>Estrellas logradas</span></div></div>
+      <div class="btnrow" style="justify-content:center"><button class="btn primary" id="victoryMapBtn">🗺 Volver al mapa</button><button class="btn good" id="victoryJournalBtn">📘 Revisar soluciones</button><button class="btn ghost" id="victoryReplayBtn">↻ Volver a jugar</button></div>
+    </div>
+  </section>
+
+  <section id="journalScreen" class="overlay" hidden>
+    <div class="panel glass narrow"><div class="panel-header"><div><div class="smallcaps">Academia de los vectores</div><h2>📘 Cuaderno matemático</h2></div><button class="closeBtn" id="closeJournalBtn" aria-label="Cerrar cuaderno">×</button></div><p class="sub">Los ejercicios completados y sus procedimientos quedan registrados aquí. Las seis pruebas están basadas en los problemas de tus fotografías.</p><div id="journalEntries"></div><div class="btnrow"><button class="btn ghost" id="journalBackBtn">← Volver</button></div></div>
+  </section>
+
+  <section id="helpScreen" class="overlay" hidden>
+    <div class="panel glass narrow"><div class="panel-header"><div><div class="smallcaps">Manual del héroe</div><h2>🎮 Cómo jugar</h2></div><button class="closeBtn" data-goto="mainMenu" aria-label="Cerrar">×</button></div>
+      <div class="rule-grid">
+        <div class="rule"><strong>🏃 Movimiento</strong><p><span class="kbd">A</span> <span class="kbd">D</span> o <span class="kbd">←</span> <span class="kbd">→</span> para correr. <span class="kbd">W</span>, <span class="kbd">↑</span> o <span class="kbd">Espacio</span> para saltar.</p></div>
+        <div class="rule"><strong>⚔️ Combate</strong><p><span class="kbd">X</span> o <span class="kbd">J</span> para usar la espada. Salta sobre los obstáculos y evita a los monstruos.</p></div>
+        <div class="rule"><strong>💎 Cristales y portales</strong><p>Recoge <b>3 cristales azules</b> en cada mundo y pulsa <span class="kbd">E</span> ante el portal. En el último, derrota al jefe final primero.</p></div>
+        <div class="rule"><strong>🧠 Matemáticas</strong><p>Cada portal plantea 1 ejercicio. Puedes pedir una pista e intentar otra vez. Al acertar, aparece la <b>solución completa paso a paso</b>.</p></div>
+        <div class="rule"><strong>♥ Vidas y puntuación</strong><p>Tienes 3 corazones. Los enemigos pueden dañarte; las monedas suman puntos. Las estrellas premian precisión y destreza.</p></div>
+        <div class="rule"><strong>📱 Móvil y pausa</strong><p>Se adapta a teléfono vertical u horizontal. Usa los botones ◀ ▶, Saltar, Atacar y Portal. <span class="kbd">Esc</span> pausa en ordenador.</p></div>
+      </div><div class="btnrow"><button class="btn primary" id="helpPlayBtn">▶ Empezar a jugar</button><button class="btn ghost" data-goto="mainMenu">← Inicio</button></div>
+    </div>
+  </section>
+</div>
+<script src="assets/js/juego.js"></script>
+</body>
+</html>
